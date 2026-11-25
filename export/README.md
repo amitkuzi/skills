@@ -64,6 +64,7 @@ never writes directly to the target project.
         compact/   (optional, adds COMPARISON.json; not restore-eligible)
       data/<snapshot-id>/
         manifest.json, payload/
+      reports/<snapshot-id>/ACCEPTANCE.json
 
 An existing **EXPORT** case is preserved. Paired output shares a snapshot ID.
 Independent snapshots can combine only if the project ID and schema match.
@@ -74,6 +75,32 @@ directory. Read **RESTORE-REPORT.json**, inspect and verify the payload, then
 follow the original **INSTALL-PROMPT.md.inert** and **REBUILD.md.inert**
 in a separate clean workspace. Bind new credentials outside the bundle. Keep
 schedules, outbound actions, deploy and live connectors off until approved.
+
+## Acceptance checks on export
+
+Every export with a full agent or data stages a temporary quarantined restore
+and verifies the restored bytes before publishing that snapshot. A compact-only
+candidate is not restored. For functional acceptance, pass an operator-reviewed
+suite from **outside** the source project; do not copy expected values out of
+the candidate being tested. The [synthetic suite](examples/acceptance.json)
+illustrates file SHA-256, SQLite count, SQLite row-by-key, and draft rendering:
+
+    python export_skill.py export --project "<project>" --kind both --variant both --dataset leads --dataset attachments --confirm-data --acceptance "<trusted-folder>/acceptance.json"
+
+Pick cases for the actual scope (e.g., an agent-only suite should not require a
+database). All listed cases are required. A failed, missing, or skipped required
+case exits with code 2, prints the failure report as JSON, and leaves the last
+completed snapshot unchanged. A suite is not read automatically from a project
+or package. A plain export remains a backup and reports NOT_CONFIGURED and
+ready=false even when its trial restore passes. The profile's verification_cases
+are human-readable notes, not executable tests.
+
+Read the JSON path in acceptance_report. It records case IDs and outcomes,
+the exact manifest and suite hashes, scope and verifier version; no actual
+row values or rendered messages are logged in the acceptance report. These
+are local records, not cryptographic attestations. A passing full/data report
+never promotes the compact agent. The draft check uses a local renderer and
+mail test double, not an LLM or live account.
 
 ## Profile fields
 

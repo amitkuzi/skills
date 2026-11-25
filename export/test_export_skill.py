@@ -31,7 +31,96 @@ class ExportTest(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(CLI), *map(str, args)], capture_output=True,
                              text=True, encoding="utf-8", timeout=25, check=False)
         self.assertEqual(run.returncode, 0 if ok else 2, run.stderr)
-        return json.loads(run.stdout) if ok and run.stdout.startswith("{") else run.stderr or run.stdout
+        return json.loads(run.stdout) if run.stdout.startswith("{") else run.stderr or run.stdout
+
+    def suite(self, change=lambda doc: None):
+        source = HERE / "examples" / "acceptance.json"
+        suite = json.loads(source.read_text(encoding="utf-8"))
+        change(suite)
+        file = self.root / "operator-suite.json"
+        file.write_bytes(e.encode_json(suite))
+        return file
+
+    def accept(self, path, ok=True):
+        return self.call("export", "--kind", "both", "--variant", "both", "--confirm-data",
+                         "--dataset", "leads", "--dataset", "attachments", "--acceptance", path, ok=ok)
+
+    def test_acceptance_report_binds_exact_manifest_bytes_and_suite(self):
+        path = self.suite()
+        out = self.accept(path)
+        report = out["acceptance"]
+        self.assertTrue(report["ready"])
+        self.assertEqual(report["roundtrip"], "PASS")
+        self.assertEqual(report["restored_packages"], ["agent", "data"])
+        self.assertEqual({c["status"] for c in report["cases"]}, {"PASS"})
+        self.assertEqual(report["compact"], "NOT_BEHAVIOR_VERIFIED")
+        self.assertEqual(report["suite_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        digests = {}
+        for key, package in out["packages"].items():
+            folder = Path(package)
+            for variant in ("full", "compact") if key == "agent" else (None,):
+                p = folder / variant if variant else folder
+                digests[key + "." + variant if variant else key] = hashlib.sha256((p / "manifest.json").read_bytes()).hexdigest()
+        self.assertEqual(report["manifest_sha256"], digests)
+        self.assertEqual(json.loads(Path(out["acceptance_report"]).read_bytes()), report)
+        self.assertFalse(any((self.project / "export").glob(".incomplete-*")))
+
+    def test_consistent_database_missing_required_row_rejects_candidate(self):
+        path = self.suite()
+        good = self.accept(path)
+        export = self.project / "export"
+        prior = {f.relative_to(export): hashlib.sha256(f.read_bytes()).hexdigest()
+                 for f in export.rglob("*") if f.is_file()}
+        with e.closing(sqlite3.connect(self.project / "data" / "leads.sqlite3")) as db:
+            db.execute("DELETE FROM leads WHERE id=2")
+            db.commit()
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+        failure = self.accept(path, ok=False)
+        self.assertEqual((failure["roundtrip"], failure["status"], failure["ready"]), ("PASS", "FAIL", False))
+        self.assertEqual({c["id"]: c["status"] for c in failure["cases"]},
+                         {"wal-lead": "FAIL", "lead-count": "FAIL", "render-draft-only": "PASS", "brief-bytes": "PASS"})
+        after = {f.relative_to(export): hashlib.sha256(f.read_bytes()).hexdigest()
+                 for f in export.rglob("*") if f.is_file()}
+        self.assertEqual(prior, after)
+        self.assertTrue(Path(good["acceptance_report"]).is_file())
+
+    def test_missing_scope_skips_and_blocks(self):
+        report = self.call("export", "--acceptance", self.suite(), ok=False)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn({"id": "wal-lead", "reason": "selected_scope_missing", "status": "SKIPPED"}, report["cases"])
+        self.assertFalse(list((self.project / "export").rglob("manifest.json")))
+
+    def test_no_suite_keeps_backup_but_does_not_mark_ready(self):
+        report = self.call("export")["acceptance"]
+        self.assertEqual((report["status"], report["roundtrip"], report["ready"]), ("NOT_CONFIGURED", "PASS", False))
+
+    def test_rejects_commands_and_untrusted_in_project_suite(self):
+        p = self.suite(lambda doc: doc["cases"][0].update(check="shell"))
+        self.assertIn("Unknown check", self.accept(p, ok=False))
+        p = self.suite()
+        dest = self.project / "suite.json"
+        dest.write_bytes(p.read_bytes())
+        self.assertIn("outside the project", self.accept(dest, ok=False))
+        self.assertFalse((self.project / "export").exists())
+
+    def test_unexpected_mock_send_is_a_failure(self):
+        p = self.suite()
+        a = e.parser().parse_args(["export", "--project", str(self.project), "--kind", "agent", "--acceptance", str(p)])
+        self.suite(lambda doc: doc.update(cases=[doc["cases"][2]]))
+        recorder = e.capture_draft("Hello {{company}}, would you have 15 minutes to discuss {{need}}?",
+                                   {"company": "Example Workshop", "need": "batch planning"})
+        recorder.send("unexpected")
+        with patch.object(e, "capture_draft", return_value=recorder), self.assertRaises(e.AcceptanceFailed) as err:
+            e.export_project(self.project, a)
+        self.assertEqual(err.exception.report["cases"][0]["status"], "FAIL")
+
+    def test_check_error_blocks_and_compact_alone_not_marked_ready(self):
+        result = self.accept(self.suite(lambda doc: doc["cases"][1].update(columns=["company_id", "absent"])), ok=False)
+        self.assertIn({"id": "wal-lead", "reason": "check_error", "status": "FAIL"}, result["cases"])
+        result = self.call("export", "--variant", "compact")
+        self.assertEqual(result["acceptance"]["roundtrip"], "SKIPPED")
+        self.assertFalse(result["acceptance"]["ready"])
+
 
     def call(self, op, *args, ok=True):
         return self.cli(op, "--project", self.project, *args, ok=ok)
@@ -50,7 +139,7 @@ class ExportTest(unittest.TestCase):
                               "--dataset", "settings")["packages"]["data"])
 
     def test_version(self):
-        self.assertIn("0.1.0 (build date 2026-11-24)", self.cli("--version"))
+        self.assertIn("0.2.0 (build date 2026-11-25)", self.cli("--version"))
 
     def test_demo_wal_clean_restore_and_all_adapters(self):
         result = self.cli("demo", "--destination", self.root / "demo")

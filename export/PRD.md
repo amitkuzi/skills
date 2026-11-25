@@ -41,3 +41,14 @@ No invented migration for arbitrary databases; no migration of credentials/ident
 3. Add compact mode and a comparable baseline: protected invariants, traceability, tokenizer reports and parity gates.
 4. Add synthetic data and test basic CRUD workflow, fixtures and negative cases. Compare restored behavior rather than bytes across models.
 5. Read back exact repo change and test results. No push/publication unless authorized.
+
+## Acceptance implementation (0.2.0)
+
+Before finalizing a full-agent or data snapshot, perform an isolated trial
+restore. An explicitly supplied, trusted test suite outside the project can
+require attachment byte identity, SQLite row counts and typed row values, and
+offline draft rendering with zero captured send calls. Required cases that
+fail or cannot run reject the candidate and preserve previous snapshots.
+Report outcomes against the exact manifest and suite hashes. Without a suite
+the snapshot is a backup, not acceptance-ready. Model parity for compact
+agents remains a separate, unmet acceptance criterion.

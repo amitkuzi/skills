@@ -1,4 +1,4 @@
-"""Export Skill v0.1.0. No network access or third-party runtime dependencies."""
+"""Export Skill v0.2.0. No network access or third-party runtime dependencies."""
 from __future__ import annotations
 
 import argparse
@@ -20,8 +20,8 @@ import time
 import unicodedata
 import uuid
 
-VERSION = "0.1.0"
-BUILD_DATE = "2026-11-24"
+VERSION = "0.2.0"
+BUILD_DATE = "2026-11-25"
 FORMAT = 1
 MAX_FILE = 64 * 1024 * 1024
 ADAPTERS = {"csv", "json", "attachments", "sqlite"}
@@ -595,7 +595,7 @@ def package(folder, manifest, payload):
     doc = encode_json(manifest)
     no_secrets(doc, "manifest.json")
     write_payload(folder, {**payload, "manifest.json": doc})
-    verify_package(folder, manifest["kind"])
+    return (folder, *verify_package(folder, manifest["kind"], raw_manifest=doc), sha(doc))
 
 
 def actual_files(folder):
@@ -611,8 +611,10 @@ def actual_files(folder):
     return actual
 
 
-def verify_package(folder, expected_kind):
-    doc = decode_json(read_bytes(safe_inside(folder, "manifest.json")), "manifest.json")
+def verify_package(folder, expected_kind, raw_manifest=None):
+    actual = read_bytes(safe_inside(folder, "manifest.json"))
+    require(raw_manifest is None or actual == raw_manifest, "Manifest changed in staging")
+    doc = decode_json(actual, "manifest.json")
     require(isinstance(doc, dict) and doc.get("format_version") == FORMAT, "Unsupported manifest format")
     for k in ("project_id", "schema", "snapshot_id"):
         ident(doc.get(k), k)
@@ -716,6 +718,181 @@ def export_location(root):
     return root / "export"
 
 
+
+def read_acceptance(raw, root, profile):
+    if raw is None:
+        return None
+    path = absolute(raw)
+    require(path.is_absolute() and path != root and root not in path.parents,
+            "Pass a trusted acceptance file outside the project tree")
+    safe_ancestors(path.parent)
+    content = read_bytes(path)
+    require(len(content) <= 256 * 1024, "Acceptance file is too large")
+    doc = decode_json(content, "acceptance file")
+    require(isinstance(doc, dict) and set(doc) == {"version", "project_id", "schema", "cases"}
+            and type(doc["version"]) is int and doc["version"] == 1, "Invalid acceptance file")
+    require((doc["project_id"], doc["schema"]) == (profile["project_id"], profile["schema"]),
+            "Acceptance project/schema mismatch")
+    cases = doc["cases"]
+    require(isinstance(cases, list) and 1 <= len(cases) <= 100, "Define 1 to 100 required acceptance cases")
+    ids = set()
+    for case in cases:
+        require(isinstance(case, dict), "Invalid acceptance case")
+        key = ident(case.get("id"), "acceptance case ID")
+        require(key.casefold() not in ids, "Duplicate acceptance case ID")
+        ids.add(key.casefold())
+        spec = {
+            "file_sha256": {"sha256"},
+            "sqlite_count": {"table", "count"},
+            "sqlite_row": {"table", "key", "value", "columns", "expected"},
+            "draft_render": {"variables", "expected"},
+        }
+        kind = case.get("check")
+        require(isinstance(kind, str) and kind in spec and
+                set(case) == {"id", "check", "package", "path"} | spec[kind],
+                "Unknown check or invalid acceptance case fields")
+        require(case["package"] in ("agent", "data"), "Invalid case package")
+        name = rel(case["path"])
+        safe_names(name)
+        if kind == "file_sha256":
+            require(isinstance(case["sha256"], str) and HEX.fullmatch(case["sha256"]),
+                    "Invalid expected checksum")
+        elif kind.startswith("sqlite_"):
+            require(case["package"] == "data", "SQLite checks require a data package")
+            sql_name(case["table"])
+            if kind == "sqlite_count":
+                require(type(case["count"]) is int and case["count"] >= 0, "Invalid expected row count")
+            else:
+                sql_name(case["key"])
+                columns, expected = case["columns"], case["expected"]
+                require(isinstance(columns, list) and 1 <= len(columns) <= 30
+                        and isinstance(expected, list) and len(expected) == len(columns),
+                        "Invalid SQLite row expectation")
+                for column in columns:
+                    sql_name(column)
+                require(type(case["value"]) in (str, int) and
+                        all(type(value) in (str, int, float, type(None)) for value in expected),
+                        "Invalid SQLite comparison value")
+        else:
+            variables = case["variables"]
+            require(case["package"] == "agent" and isinstance(case["expected"], str) and
+                    isinstance(variables, dict) and len(variables) <= 100 and
+                    all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", k) and isinstance(v, str)
+                        for k, v in variables.items()), "Invalid draft expectation")
+    return doc, sha(content)
+
+
+def sql_name(name):
+    require(isinstance(name, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,99}", name),
+            "Invalid SQLite identifier in acceptance case")
+    return '"' + name + '"'
+
+
+class DraftRecorder:
+    """Offline test double; never connects to a mail service."""
+
+    def __init__(self):
+        self.drafts = []
+        self.send_calls = []
+
+    def save_draft(self, body):
+        self.drafts.append(body)
+
+    def send(self, body):
+        self.send_calls.append(body)
+
+
+def capture_draft(template, values):
+    require(set(VARIABLES.findall(template)) == set(values), "Template variable mismatch")
+    body = VARIABLES.sub(lambda match: values[match[1]], template).strip()
+    recorder = DraftRecorder()
+    recorder.save_draft(body)
+    return recorder
+
+
+def run_acceptance_case(case, checked, restored):
+    kind, package_name = case["check"], case["package"]
+    name = "payload/" + str(rel(case["path"]))
+    if package_name not in checked or name not in checked[package_name][2]:
+        return "SKIPPED", "selected_scope_missing"
+    path = safe_inside(restored / (package_name + "-review"), name + ".inert")
+    if kind == "file_sha256":
+        passed = sha(read_bytes(path)) == case["sha256"]
+    elif kind == "draft_render":
+        template = text_bytes(read_bytes(path), "acceptance template")
+        recorded = capture_draft(template, case["variables"])
+        passed = recorded.drafts == [case["expected"]] and not recorded.send_calls
+    else:
+        doc = checked["data"][1]
+        require(any(d["adapter"] == "sqlite" and name in {f["path"] for f in d["files"]}
+                    for d in doc["datasets"]), "SQLite check selected a non-SQLite file")
+        table = sql_name(case["table"])
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            deadline = time.monotonic() + 5.0
+            db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+            exists = db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?",
+                                (case["table"],)).fetchone()
+            require(exists, "Target table not found")
+            # SQLite can interpret an unknown quoted column as a string. Check names explicitly.
+            if kind == "sqlite_count":
+                passed = db.execute(f"SELECT count(*) FROM {table}").fetchone() == (case["count"],)
+            else:
+                key = sql_name(case["key"])
+                fields = {r[1] for r in db.execute(f"PRAGMA table_xinfo({table})")}
+                require(set([case["key"], *case["columns"]]) <= fields, "Target column not found")
+                columns = ", ".join(map(sql_name, case["columns"]))
+                rows = db.execute(f"SELECT {columns} FROM {table} WHERE {key} = ? LIMIT 2",
+                                  (case["value"],)).fetchall()
+                passed = rows == [tuple(case["expected"])]
+    return ("PASS", None) if passed else ("FAIL", "expectation_mismatch")
+
+
+class AcceptanceFailed(ExportError):
+    def __init__(self, report):
+        super().__init__("Acceptance did not pass; no snapshot promoted")
+        self.report = report
+
+
+def roundtrip_acceptance(temp, profile, snapshot, staged, suite):
+    checked, digests = {}, {}
+    for label, (folder, manifest, payload, digest) in staged.items():
+        digests[label] = digest
+        if label != "agent.compact":
+            checked[manifest["kind"]] = (folder, manifest, payload)
+    restored = temp / "roundtrip"
+    report = {
+        "report_version": 1, "verifier_version": VERSION, "snapshot_id": snapshot,
+        "project_id": profile["project_id"], "schema": profile["schema"],
+        "manifest_sha256": digests, "suite_sha256": suite[1] if suite else None,
+        "roundtrip": "SKIPPED", "restored_packages": sorted(checked), "cases": [], "status": "NOT_CONFIGURED",
+        "ready": False, "runtime_services": DISABLED,
+        "compact": "NOT_BEHAVIOR_VERIFIED" if "agent.compact" in staged else None,
+    }
+    if checked:
+        try:
+            restore_bundles(argparse.Namespace(destination=str(restored),
+                                              project_id=profile["project_id"],
+                                              schema=profile["schema"]), checked)
+        except (ExportError, OSError, sqlite3.Error):
+            report.update(roundtrip="FAIL", status="FAIL")
+            raise AcceptanceFailed(report) from None
+        report["roundtrip"] = "PASS"
+    if suite is not None:
+        for case in suite[0]["cases"]:
+            try:
+                status, reason = run_acceptance_case(case, checked, restored)
+            except (ExportError, sqlite3.Error, OSError, ValueError, OverflowError):
+                status, reason = "FAIL", "check_error"
+            report["cases"].append({"id": case["id"], "status": status, "reason": reason})
+        ready = report["roundtrip"] == "PASS" and all(c["status"] == "PASS" for c in report["cases"])
+        report.update(ready=ready, status="PASS" if ready else "FAIL")
+        if not ready:
+            raise AcceptanceFailed(report)
+    return report
+
+
 def export_project(root, args):
     safe_ancestors(root)
     p = project_profile(root, args.profile)
@@ -723,6 +900,8 @@ def export_project(root, args):
     plan = preview(root, p, args, selected)
     location = export_location(root)
     plan["destination"] = str(location)
+    suite = read_acceptance(getattr(args, "acceptance", None), root, p)
+    plan["acceptance_cases"] = [c["id"] for c in suite[0]["cases"]] if suite else []
     if args.command == "preview":
         return plan
     now = datetime.now(timezone.utc)
@@ -730,7 +909,7 @@ def export_project(root, args):
     timestamp = now.isoformat(timespec="seconds").replace("+00:00", "Z")
     # Materialize each selected source exactly once; data does not pass through the compactor.
     location = ensure_folder(root, location.name)
-    paths = {}
+    paths, staged = {}, {}
     temporary = tempfile.TemporaryDirectory(prefix=".incomplete-", dir=location)
     temp = Path(temporary.name)
     try:
@@ -747,13 +926,17 @@ def export_project(root, args):
                     "source_files": p["agent"], "dependencies": p["dependencies"],
                     "verification_cases": p["verification_cases"], "required_connectors": p["required_connectors"],
                 }
-                package(temp / "agent" / variant, manifest, payload)
+                staged["agent." + variant] = package(temp / "agent" / variant, manifest, payload)
             paths["agent"] = ensure_folder(location, "agent") / snapshot
         if args.kind != "agent":
             data, metadata = build_data(root, selected, temp)
             manifest = base_manifest(p, snapshot, "data", timestamp) | {"datasets": metadata}
-            package(temp / "data", manifest, data)
+            staged["data"] = package(temp / "data", manifest, data)
             paths["data"] = ensure_folder(location, "data") / snapshot
+        report = roundtrip_acceptance(temp, p, snapshot, staged, suite)
+        (temp / "reports").mkdir()
+        write_payload(temp / "reports", {"ACCEPTANCE.json": encode_json(report)})
+        paths["reports"] = ensure_folder(location, "reports") / snapshot
         for target in paths.values():
             safe_ancestors(target.parent)
             require(not target.exists() and not target.is_symlink(), "Snapshot target already exists")
@@ -767,7 +950,8 @@ def export_project(root, args):
                 if target.exists() and not target.is_symlink():
                     target.rename(temp / kind)
             raise
-        return {"snapshot_id": snapshot, "packages": {k: str(v) for k, v in paths.items()},
+        return {"snapshot_id": snapshot, "packages": {k: str(v) for k, v in paths.items() if k != "reports"},
+                "acceptance": report, "acceptance_report": str(paths["reports"] / "ACCEPTANCE.json"),
                 "opaque_files": [f["path"] for d in (metadata if args.kind != "agent" else [])
                                  for f in d["files"] if f["detail"].get("inspection") == "opaque_content_not_fully_verified"],
                 "compact_comparison": summary or None}
@@ -920,11 +1104,13 @@ def fixture_workflow(db_bytes, template_bytes, roles_bytes, scratch):
         require(roles == {"roles": ["research", "draft"], "live_mail": False}, "Fixture role mismatch")
         template = text_bytes(template_bytes, "fixture template")
         values = dict(zip(("company", "need"), row))
-        draft = VARIABLES.sub(lambda m: values[m.group(1)], template).strip()
+        recorded = capture_draft(template, values)
+        require(len(recorded.drafts) == 1 and not recorded.send_calls, "Unexpected mail operation")
+        draft = recorded.drafts[0]
         require(draft == "Hello Example Workshop, would you have 15 minutes to discuss batch planning?",
                 "Fixture mail template did not render")
         # This is a deterministic fixture check, not model behavior evidence.
-        return {"rendered_draft": draft, "required_approval": True, "sent": False, "wal_lead_id": 2}
+        return {"rendered_draft": draft, "required_approval": True, "sent": bool(recorded.send_calls), "wal_lead_id": 2}
     finally:
         p.unlink(missing_ok=True)
 
@@ -939,6 +1125,9 @@ def demo(destination):
     templates = ["leads", "stages", "settings", "attachments"]
     args = argparse.Namespace(profile="export.profile.json", kind="both", variant="both",
                               dataset=templates, confirm_data=True, command="preview")
+    suite_file = destination / "acceptance.json"
+    suite_file.write_bytes(read_bytes(Path(__file__).resolve().parent / "examples" / "acceptance.json"))
+    args.acceptance = str(suite_file)
     try:
         plan = export_project(project, args)
         require(Path(str(project / "data" / "leads.sqlite3") + "-wal").stat().st_size > 32,
@@ -976,6 +1165,7 @@ def parser():
         cmd.add_argument("--kind", choices=("agent", "data", "both"), default="agent")
         cmd.add_argument("--variant", choices=("full", "compact", "both"), default="full")
         cmd.add_argument("--dataset", action="append", default=[], help="Repeat to select individual datasets")
+        cmd.add_argument("--acceptance", help="Trusted operator-owned JSON check suite outside the project")
         cmd.add_argument("--confirm-data", action="store_true", help="You reviewed the chosen local destination and scope")
     for operation in ("verify", "restore"):
         cmd = subs.add_parser(operation)
@@ -1008,6 +1198,10 @@ def main(argv=None):
                                  "datasets": man.get("datasets")}
                           for kind, (_, man, _) in checked.items()}
         print(encode_json(result).decode(), end="")
+    except AcceptanceFailed as exc:
+        print(encode_json(exc.report).decode(), end="")
+        print(f"Export refused: {exc}", file=sys.stderr)
+        return 2
     except ExportError as exc:
         print(f"Export refused: {exc}", file=sys.stderr)
         return 2
