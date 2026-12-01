@@ -11,6 +11,7 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 | Skill | What it does | License |
 |---|---|---|
 | [`adhd-hebrew`](./adhd-hebrew) | Ultra-concise, BLUF-first, scannable Hebrew response formatting for an ADHD reader — plus wrong-keyboard-layout (Hebrew/English) decoding. | MIT © Amit Kuzi |
+| [`bug`](./bug) | Diagnose and fix bugs with a verified Red/Green regression test, for Codex and Claude Code. | MIT © Amit Kuzi |
 | [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards — Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
 | [`grill-me`](./grill-me) | Relentless, structured interview that stress-tests a plan or decision before you act on it. **Sourced from [mattpocock/skills](https://github.com/mattpocock/skills)**, used unmodified. | MIT © Matt Pocock |
 | [`loaded-monitor`](./loaded-monitor) | Claude Code mod: panel listing loaded plugins, skills, tools and MCP servers with status and a per-item menu (in progress). | MIT © Amit Kuzi |
