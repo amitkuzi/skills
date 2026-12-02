@@ -14,6 +14,7 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 | [`bug`](./bug) | Diagnose and fix bugs with a verified Red/Green regression test, for Codex and Claude Code. | MIT © Amit Kuzi |
 | [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards — Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
 | [`grill-me`](./grill-me) | Relentless, structured interview that stress-tests a plan or decision before you act on it. **Sourced from [mattpocock/skills](https://github.com/mattpocock/skills)**, used unmodified. | MIT © Matt Pocock |
+| [`linkedin-post-review`](./linkedin-post-review) | Reviews a LinkedIn post draft before publishing — scored critique, blockers, top 3 fixes as quote → replacement, three alternative hooks; data-backed rubric, stdlib checker script, Hebrew/RTL aware. Codex and Claude. | MIT © Amit Kuzi |
 | [`loaded-monitor`](./loaded-monitor) | Claude Code mod: panel listing loaded plugins, skills, tools and MCP servers with status and a per-item menu (in progress). | MIT © Amit Kuzi |
 | [`prompt-score`](./prompt-score) | Scores every prompt 1-100 for prompt-engineering quality, with an actions menu (breakdown, tips, rewrite, history). Claude Code mod plus a Codex skill. | MIT © Amit Kuzi |
 | [`refactor`](./refactor) | Behavior-preserving refactoring: Clean Code + SOLID on every function, public functions as story-like orchestrations, pure engines split from I/O accessors, duplication unified. | MIT © Amit Kuzi |
@@ -57,6 +58,7 @@ skills/
   adhd-hebrew/         SKILL.md, README.md, LICENSE
   csharp-standards/     SKILL.md, README.md, LICENSE, references/*.md
   grill-me/              SKILL.md, README.md, LICENSE
+  linkedin-post-review/  SKILL.md, README.md, LICENSE, agents/, references/*.md, scripts/
   refactor/              SKILL.md, README.md, LICENSE, references/*.md
   report/                SKILL.md, README.md, LICENSE
   reliable-agent/     SKILL.md, README.md, LICENSE, references/

@@ -1,0 +1,6 @@
+interface:
+  display_name: "LinkedIn Post Review"
+  short_description: "Score a LinkedIn draft and list the fixes that matter"
+  default_prompt: "Use $linkedin-post-review to review this LinkedIn draft and give me the top fixes before I publish."
+policy:
+  allow_implicit_invocation: true
