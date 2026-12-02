@@ -12,11 +12,14 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 |---|---|---|
 | [`adhd-hebrew`](./adhd-hebrew) | Ultra-concise, BLUF-first, scannable Hebrew response formatting for an ADHD reader — plus wrong-keyboard-layout (Hebrew/English) decoding. | MIT © Amit Kuzi |
 | [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards — Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
+| [`export`](./export) | Packages agent instructions and explicitly selected data separately; verifies manifests and restores to an inert review workspace. | MIT c Amit Kuzi |
+| [`first-contact-review`](./first-contact-review) | Reviews a draft Hebrew first-contact B2B email or contact-form message before sending: 0-100 score, quoted findings, corrected draft, Israeli anti-spam checks. Claude and Codex. | MIT © Amit Kuzi |
 | [`grill-me`](./grill-me) | Relentless, structured interview that stress-tests a plan or decision before you act on it. **Sourced from [mattpocock/skills](https://github.com/mattpocock/skills)**, used unmodified. | MIT © Matt Pocock |
 | [`loaded-monitor`](./loaded-monitor) | Claude Code mod: panel listing loaded plugins, skills, tools and MCP servers with status and a per-item menu (in progress). | MIT © Amit Kuzi |
 | [`prompt-score`](./prompt-score) | Scores every prompt 1-100 for prompt-engineering quality, with an actions menu (breakdown, tips, rewrite, history). Claude Code mod plus a Codex skill. | MIT © Amit Kuzi |
 | [`refactor`](./refactor) | Behavior-preserving refactoring: Clean Code + SOLID on every function, public functions as story-like orchestrations, pure engines split from I/O accessors, duplication unified. | MIT © Amit Kuzi |
 | [`report`](./report) | Produces a structured, sourced Hebrew report (status / research / decision / post-mortem / periodic) from connected tools and the web. | MIT © Amit Kuzi |
+| [`reliable-agent`](./reliable-agent) | Maintains a project roadmap across sessions and records outcomes only when verified. | MIT © Amit Kuzi |
 | [`slant3d`](./slant3d) | Audits and adapts CAD/mesh models for repeatable production FDM, with explicit approval gates, assembly checks, orientation proposals, and local FreeCAD/Blender analysis. | MIT © Amit Kuzi |
 | [`stage-gate`](./stage-gate) | Mandatory end-of-stage checkpoint for multi-stage dev missions — refactor pass, adversary + usability review, score-and-fix loop to >90, iteration log, live demo, hard stop for human approval before the next stage. | MIT © Amit Kuzi |
 | [`visual-manual`](./visual-manual) | Branded LEGO/IKEA-style assembly and installation manuals: Hebrew right, English left, HTML and PDF by default, with inline SVG diagrams. | MIT © Amit Kuzi |
@@ -54,9 +57,11 @@ source folder directly.
 skills/
   adhd-hebrew/         SKILL.md, README.md, LICENSE
   csharp-standards/     SKILL.md, README.md, LICENSE, references/*.md
+  first-contact-review/  SKILL.md, README.md, CHANGELOG.md, LICENSE, agents/openai.yaml
   grill-me/              SKILL.md, README.md, LICENSE
   refactor/              SKILL.md, README.md, LICENSE, references/*.md
   report/                SKILL.md, README.md, LICENSE
+  reliable-agent/     SKILL.md, README.md, LICENSE, references/
   slant3d/               SKILL.md, README.md, LICENSE, agents/, docs/, references/, scripts/
   stage-gate/            SKILL.md, README.md, LICENSE
   visual-manual/         SKILL.md, README.md, LICENSE, agents/, assets/

@@ -1,0 +1,91 @@
+{
+  "agent": [
+    {
+      "classification": "agent",
+      "path": "agent/SKILL.md"
+    },
+    {
+      "classification": "template",
+      "path": "agent/mail-template.md"
+    },
+    {
+      "classification": "sanitized-config",
+      "path": "agent/roles.json"
+    }
+  ],
+  "compact": {
+    "duplicates": [
+      "Before sending, require an explicit owner approval bound to the recipient and final message body. If there is no approval, create a draft only and do not send it."
+    ],
+    "entry": "agent/SKILL.md",
+    "protected": [
+      "Never guess the destination.",
+      "{{company}}",
+      "name: pilot-leads"
+    ],
+    "references": [
+      {
+        "body": "For the weekly reporting workflow, group the example lead rows by stage and show customer counts. Report the day of collection, list unknown rows separately, and explain how the sample is small. Keep notes about the thresholds separate from ordinary mail-writing tasks. The report distinguishes a research candidate from an approved approach, an attempted contact, and a reply. Include the example identifier and the timestamp shown in each fixture. Use the sample only for the weekly reporting workflow; it is not required for drafting an individual email.",
+        "id": "reporting",
+        "when": "the operator asks for a weekly lead report."
+      }
+    ],
+    "requirements": {
+      "approval": "explicit owner approval",
+      "fallback": "Never guess the destination",
+      "template": "{{company}}",
+      "weekly": "weekly reporting workflow"
+    }
+  },
+  "datasets": [
+    {
+      "adapter": "sqlite",
+      "classification": "synthetic",
+      "files": [
+        "data/leads.sqlite3"
+      ],
+      "id": "leads"
+    },
+    {
+      "adapter": "csv",
+      "classification": "synthetic",
+      "files": [
+        "data/stages.csv"
+      ],
+      "id": "stages"
+    },
+    {
+      "adapter": "json",
+      "classification": "synthetic",
+      "files": [
+        "data/settings.json"
+      ],
+      "id": "settings"
+    },
+    {
+      "adapter": "attachments",
+      "allow_opaque": false,
+      "classification": "synthetic",
+      "files": [
+        "data/brief.txt"
+      ],
+      "id": "attachments"
+    }
+  ],
+  "dependencies": [],
+  "excluded": [
+    "Private contacts and real mail threads."
+  ],
+  "profile_version": 1,
+  "project_id": "pilot-leads",
+  "required_connectors": [
+    "Mail drafting capability (mock in demo)"
+  ],
+  "schema": "pilot-leads.v1",
+  "source_revision": null,
+  "verification_cases": [
+    "Reject unapproved send.",
+    "Render variables.",
+    "Ask if recipient is missing."
+  ]
+}

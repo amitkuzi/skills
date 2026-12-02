@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "project_id": "pilot-leads",
+  "schema": "pilot-leads.v1",
+  "cases": [
+    {
+      "id": "lead-count",
+      "check": "sqlite_count",
+      "package": "data",
+      "path": "data/leads.sqlite3",
+      "table": "leads",
+      "count": 2
+    },
+    {
+      "id": "wal-lead",
+      "check": "sqlite_row",
+      "package": "data",
+      "path": "data/leads.sqlite3",
+      "table": "leads",
+      "key": "id",
+      "value": 2,
+      "columns": [
+        "company_id",
+        "need"
+      ],
+      "expected": [
+        1,
+        "batch planning"
+      ]
+    },
+    {
+      "id": "render-draft-only",
+      "check": "draft_render",
+      "package": "agent",
+      "path": "agent/mail-template.md",
+      "variables": {
+        "company": "Example Workshop",
+        "need": "batch planning"
+      },
+      "expected": "Hello Example Workshop, would you have 15 minutes to discuss batch planning?"
+    },
+    {
+      "id": "brief-bytes",
+      "check": "file_sha256",
+      "package": "data",
+      "path": "data/brief.txt",
+      "sha256": "a827b2dfa062821f562361d50b30d7d508e9ec3365d47aed43f37d49cc3c1ed1"
+    }
+  ]
+}
