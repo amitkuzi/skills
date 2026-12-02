@@ -1,0 +1,6 @@
+interface:
+  display_name: "First-Contact Review"
+  short_description: "Score and fix a first-contact outreach message before sending"
+  default_prompt: "Use $first-contact-review to review this first-contact message draft and return a score, quoted findings, a corrected version and pre-send checks."
+policy:
+  allow_implicit_invocation: true
