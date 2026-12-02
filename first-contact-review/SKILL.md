@@ -52,7 +52,7 @@ You judge the text. Facts about the company, the address, freshness and contact 
   - No subject line in the paste: J1 and J2 cost nothing; add "subject" to **לפני שליחה**.
   - The paste ends with the body (no signature and no opt-out line): S7, S9 and C2 cost nothing. Add "signature" and "opt-out line" to **לפני שליחה**. The verdict is at most `FIX_THEN_SEND`.
   - A signature without an opt-out line is not a partial paste; C2 applies.
-- **Tie-break.** If a rule could plausibly apply or not after its definitions below, use the reading that deducts fewer points. List the issue with 0 points and the word "גבולי".
+- **Tie-break.** If a rule could plausibly apply or not after its definitions below, use the reading that deducts fewer points. List the issue with 0 points and the word "גבולי". Exceptions: a גבולי C item goes to **לפני שליחה** and caps the verdict at `FIX_THEN_SEND`; a possible earlier message ("בהמשך לפנייתי הקודמת") is stop condition 1 unless the channel is stated as non-electronic.
 - Deduct for a fact only as rules T1 and P1 say.
 - Do not browse by default. If the user asks you to verify and the host can open web pages, open only:
   - the URLs in the draft or brief;
@@ -75,7 +75,7 @@ Choose one mode and say why.
 - Use `explicit_invitation` or `warm_intro` only when the user or the brief says so. Otherwise use the next mode that fits, and add "verify the invitation" or "verify the introduction, and that the introducer agreed to be named" to **לפני שליחה**.
 - Treat the message as an email unless the user, the brief or the draft says it is a contact form.
 - A contact form is `generic_inbox` unless the user or brief sets `warm_intro` or `explicit_invitation`.
-- An email with no address: use `standard` when the greeting names a person, otherwise `generic_inbox`. Add "recipient address" to **לפני שליחה**.
+- An email with no address: use `standard` when the greeting names a person, otherwise `generic_inbox`. Add "recipient address and type" to **לפני שליחה**. With no address, S5's mode-fit clause costs nothing for an A or B CTA ("גבולי").
 - **Contact forms, in every mode:** S1 is off. With no subject field, J1 and J2 are off. A filled name field meets S7.
 
 A rule listed under "Rules it switches off" costs nothing in that mode.
@@ -134,7 +134,7 @@ For a draft that is not in Hebrew:
     - a job-ad title;
     - "באתר שלכם", with "which page" added to **לפני שליחה**;
     - an introduction (the introducer's name) or a conversation (an event and a date). If only the draft states it, it still counts: mark it `[לאמת: …]`, add the verify item, and keep the sentence in the rewrite. H3 does not apply to a sentence 1 that names it.
-  - A detail is concrete when it is true of this company and not of most firms in its field: a form field, product, number, quote or process step, or the specific reason for an introduction. The page name is the source, not the detail. A specialty or a claim to lead the field ("מתמחים ב…", "מובילים ב…") is not concrete.
+  - A detail is concrete when it is true of this company and not of most firms in its field. The list only names kinds of detail that can pass that test: a form field, a number, a quote, a process step, a named niche product, or the specific reason for an introduction. A product or service most firms in the field offer is not concrete ("מופיעה הדפסת ספרים בכריכה קשה" fails; wording of a specific form field passes). The page name is the source, not the detail. A specialty or a claim to lead the field ("מתמחים ב…", "מובילים ב…") is not concrete.
 
   Pass: "במדריך שלכם לתמחור ספרים מופיעים…", "באתר שלכם, בטופס ההזמנה, יש שדה אחד לכל פרטי הפרויקט". Fail: "ראיתי שאתם מבקשים קובץ ומפרט" (no source), "באתר שלכם ראיתי שאתם מתמחים בהדפסת ספרים" (not concrete).
 - **H2 (medium)** The hook is an event (a launch, hire, funding round, job ad, article, post or interview) and there is no second company-specific signal, and either:
@@ -152,8 +152,8 @@ For a draft that is not in Hebrew:
 - **S1 (high)** The body has no self-ID sentence: "אני [name], [role]." A name and role in the signature alone do not meet S1.
 - **S2 (high)** The body says more about the sender than name, role and location.
   - Role = a job title, optionally with an employer or one field ("מפתחת אפליקציות לבתי דפוס").
-  - S2 covers any separate sentence about the sender ("אני מציע…" counts). That includes the sender offering to do something outside the B CTA ("אני יכול להוסיף לטופס שדה לסוג הכריכה").
-  - Impersonal or recipient-side wording ("אפשר להוסיף…", "שדה נפרד יכול…") is never S2.
+  - S2 covers any separate sentence about the sender's own services ("אני מציע שירותי…", "אני יכול לבנות לכם…").
+  - A suggestion about the recipient's side is never S2, whoever says it: "אפשר להוסיף…", "שדה נפרד יכול…", "אני מציע להוסיף לטופס שדה לסוג הכריכה". Judge it by S3 only.
   - S2 also covers extra material inside the self-ID: years of experience, titles, awards or a list. (Clients and results are P1.)
   - Offering two or more things also breaks S3, in any wording.
   - A first-person CTA verb ("אשלח") does not count.
@@ -176,7 +176,7 @@ For a draft that is not in Hebrew:
 - **P1 (high)** A past client, a client result, or a comparison with other companies that the brief's sender-proof section does not list. If there is no sender-proof section, list the claim under **לפני שליחה** instead. Years of experience fall under S2, not P1.
 - **T2 (high)** The recipient's internal situation (pain, volume, cost, time spent) stated or assumed as fact without a condition.
   - That includes a benefit that assumes it: "כדי שהצוות יקדיש פחות זמן להשלמות" assumes they spend that time now.
-  - Any stated benefit to the recipient (saves, shortens, reduces, improves) needs an "אם…" clause in the same sentence or the one before it. A modal ("יכול", "עשוי") alone does not meet T2: "שדה נפרד יכול לחסוך לצוות סבב השלמות" still assumes the rounds exist.
+  - Any stated benefit to the recipient (saves, shortens, reduces, improves) needs a clause in the same sentence or the one before it that conditions their situation: "אם", "במידה ש", "במקרה ש". "כש…", "כאשר…" and a bare "אם זה רלוונטי" do not meet T2. A modal ("יכול", "עשוי") alone does not meet T2: "שדה נפרד יכול לחסוך לצוות סבב השלמות" still assumes the rounds exist.
   - A fact the draft attributes to a named company source ("בראיון ל״גלובס״ אמרתם ש…") is not T2. Add it to **לפני שליחה**.
 - **T3 (high)** A future benefit to the recipient stated as certain, judged by meaning ("נחסוך לכם 30%", "זה יחסוך", "נקצר את…").
   - A hedged benefit passes: "אם…", "עשוי לחסוך", "יכול לחסוך".
@@ -220,7 +220,7 @@ For a draft that is not in Hebrew:
 
 **Hebrew**
 - **W1 (critical)** A sentence the reader would likely misunderstand.
-- **W2 (medium)** A grammar error, or a word that reads two ways where the context does not settle it. In a short subject, "בקר" may read as controller, cattle or morning.
+- **W2 (medium)** A grammar error, or a word that reads two ways where the context does not settle it. In a short subject, "בקר" may read as controller or cattle.
 - **W3 (low)** Awkward phrasing, a calque, or punctuation: gershayim ״ in abbreviations (ש״ח, בע״מ), geresh ׳, and consistent quotation marks.
 - **Gender:** when the brief does not give the recipient's gender, masculine or feminine forms cost nothing. Add "recipient's gender" to **לפני שליחה**, and use plural or impersonal forms in the rewrite. When the brief gives the gender, a mismatch is W2.
 
@@ -231,7 +231,7 @@ Start at 100. Subtract blocker 40, critical 25, high 12, medium 5, low 1. The sc
 Use the first verdict that matches:
 1. `NO_SEND`: a stop condition is true.
 2. `REWRITE`: score below 70. The draft needs real rework; the rewrite is a starting point.
-3. `FIX_THEN_SEND`: score 70–89, or any C finding under the Israeli rules that deducted points. Send the rewrite, not the original, after the pre-send checks.
+3. `FIX_THEN_SEND`: score 70–89, or any C finding under the Israeli rules that deducted points, or a partial paste with no signature and no opt-out line. Send the rewrite, not the original, after the pre-send checks.
 4. `SEND_AFTER_CHECKS`: score 90–100. Once the pre-send checks pass, send the rewrite (it only applies the listed fixes). Send the original only when no rule deducted points.
 
 A "גבולי" item (0 points) never changes the verdict.
@@ -250,7 +250,7 @@ A "גבולי" item (0 points) never changes the verdict.
 
 Answer in the user's language; default to Hebrew. For each draft, use exactly this order:
 
-1. **TL;DR:** the score, the verdict, and the one problem that hurts most (1–2 sentences). If you scored the draft as cold although it claims an invitation, introduction, earlier conversation, consent or contact the company started, add: "אם זה נכון, אפשר לציין זאת ואחשב מחדש."
+1. **TL;DR:** the score, the verdict, and the one problem that hurts most (1–2 sentences). If you scored the draft as cold although it claims an invitation, introduction or consent, add: "אם זה נכון, ציינו זאת ואחשב את הציון מחדש."
 2. **סיווג:** the case mode and why, Israeli rules or not, signal strength, body word count, and what the message says about the sender beyond name, role and location.
 3. **מה עובד:** at most 3 bullets.
 4. **ממצאים:** a table with the columns כלל | חומרה | נקודות | ציטוט | הבעיה | תיקון, most severe first, with a total row. The ציטוט column quotes the exact words. For a missing element, write `(חסר)` and say where it belongs.
@@ -274,7 +274,7 @@ With two or more drafts, give the sections for each draft, then one section **ט
 ## Self-check before answering
 
 - Every finding names its rule and quotes the text, or says `(חסר)`.
-- The total row equals 100 minus the listed points (floor 0). The verdict is the first rule that matches, including the cap for C findings in Israel that deducted points. "גבולי" items did not change it.
+- The total row equals 100 minus the listed points (floor 0). The verdict is the first rule that matches, including the caps for C findings in Israel that deducted points and for a partial paste. "גבולי" items did not change it.
 - Nothing was deducted only because it could not be verified, and every such item appears under **לפני שליחה**.
 - The rewrite follows the rules for its mode. Unless the mode switches a rule off, that means:
   - at most 110 body words, and at most 3 body sentences in a contact form;
