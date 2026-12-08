@@ -1,0 +1,4 @@
+interface:
+  display_name: "ניסוח"
+  short_description: "כתיבה ועריכה עם תכנון וביקורת מדורגת"
+  default_prompt: "הפעל את $draft על רעיון או טיוטה שאצרף."
