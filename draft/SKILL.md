@@ -9,7 +9,7 @@ metadata:
 
 # Draft · ניסוח
 
-Read [the review rubric](references/review.md) before drafting or revising. For a specialized writing skill, apply this workflow with its audience, format, and review requirements. Use the same rubric for new drafts and revisions.
+Read [the review rubric](references/review.md) before every new draft or revision. Apply its stock-phrasing and relevance checks before writing and again to each final deliverable, including individual platform variants and customer-facing messages. Use the same checks when a specialized writing skill calls this workflow, alongside its audience, format, and approval requirements.
 
 ## Intake
 
@@ -35,8 +35,8 @@ Map the hook, opening, sections, paragraphs and ending as the format warrants. F
 ## 4. Draft and revise
 
 - Draft to the outline. Use concrete actions, people, consequences and evidence where they help. Explain necessary unfamiliar terms on first use. Reuse general terms or describe the action directly where that communicates the point.
-- Apply the known phrasing patterns and approved author examples in the rubric before drafting. Read the first lines aloud, then read nearby sentences and headings together.
-- Review each paragraph and the entire draft. Mark keep, rewrite, move, merge, or remove. Fix the underlying point, structure or wording. Reassess changed passages, their neighbors, and the whole draft after meaningful edits. Follow any specialist review cycle.
+- Use the rubric's phrase examples and structural cues to avoid filler while drafting. In revision, find functional equivalents as well as literal matches. Apply the deletion test to each suspected issue, make the smallest useful change, and read it back in context.
+- Review each paragraph and the entire draft. Mark keep, rewrite, move, merge, or remove. Fix the underlying point, structure or wording. Reassess changed passages, their neighbors, and the whole draft after meaningful edits. Follow any specialist review cycle, then run the final shared checks again on the exact text delivered.
 - Complete the shared review only when the unrounded score is strictly greater than 90 and all applicable gates pass. Where facts, permissions, or authorized editing scope block completion, return the best supported draft and identify the pending item. Report the actual score and basis as an editorial assessment.
 
 ## Deliver
