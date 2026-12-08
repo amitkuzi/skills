@@ -1,6 +1,6 @@
 # linkedin-post-review
 
-Version: 0.1.0. Release date: 2026-12-02.
+Version: 0.2.0. Release date: 2026-12-08.
 
 This skill reviews a LinkedIn post draft before you publish it. It returns:
 
@@ -16,7 +16,7 @@ It is built for technical posts, and it handles Hebrew and RTL drafts. It runs o
 | File | Purpose |
 | --- | --- |
 | `SKILL.md` | Workflow, output format and rules. |
-| `references/rubric.md` | Six scored areas: hook, substance, structure, engagement, formatting, and trust/risk. Also blockers and verdict bands. |
+| `references/rubric.md` | Seven scored areas, including a paragraph-by-paragraph contribution audit worth 20 points. Also blockers and verdict bands. |
 | `references/evidence.md` | The data behind the rubric, as of 2026-12-02, with sources and caveats. It keeps LinkedIn's published rules separate from third-party studies. |
 | `scripts/check_post.py` | Standard-library Python 3 checker. It reports length, line 1 and lines 1+2, the approximate mobile "see more" fold, blank lines, long paragraphs, hashtags, links, Unicode "bold", bait and generic openers, the closing question, and RTL line direction. |
 | `agents/openai.yaml` | Codex display metadata. |

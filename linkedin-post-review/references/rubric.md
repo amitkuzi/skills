@@ -1,6 +1,6 @@
 # Review rubric
 
-Score six areas and sum them to a total out of 100. For each area, choose one level, and quote the words that justify it.
+Score seven areas and sum them to a total out of 100. For the first six, choose one level and quote the words that justify it. Calculate the paragraph contribution subtotal separately, as described below.
 
 | Level | Points |
 | --- | --- |
@@ -14,14 +14,14 @@ Score the text as written, not the author's intentions.
 
 - Choose the lowest level whose description is clearly met by something in the text. Do not average.
 - When the text sits between two levels, use Fair.
-- The only possible points are:
+- For the first six areas, the only possible points are:
 
 | Area | Strong | Fair | Weak |
 | --- | --- | --- | --- |
-| Hook | 25 | 15 | 5 |
-| Substance | 25 | 15 | 5 |
-| Structure | 15 | 9 | 3 |
-| Engagement | 15 | 9 | 3 |
+| Hook | 20 | 12 | 4 |
+| Substance | 20 | 12 | 4 |
+| Structure | 10 | 6 | 2 |
+| Engagement | 10 | 6 | 2 |
 | Formatting | 10 | 6 | 2 |
 | Trust | 10 | 6 | 2 |
 
@@ -39,7 +39,7 @@ A blocker caps the total at 59 until it is fixed. List blockers before anything 
 - **Over 3,000 characters.** LinkedIn will not accept it.
 - **A negative claim about a named person or company without evidence.**
 
-## 1. Hook — lines 1 and 2 (25)
+## 1. Hook — lines 1 and 2 (20)
 
 The first two lines decide whether anyone reads the rest.
 
@@ -57,7 +57,7 @@ The first two lines decide whether anyone reads the rest.
   - Or it asks a yes/no question.
   - Or the point appears only after the fold.
 
-## 2. Substance and content choice (25)
+## 2. Substance and content choice (20)
 
 Ask whether this is a post only this author could write.
 
@@ -70,7 +70,7 @@ Ask whether this is a post only this author could write.
 - **Fair:** It fails one or two of the tests. Most often it is generic, or it holds two ideas.
 - **Weak:** Any model could have written it. It is advice with no experience behind it, a news summary with no view, or vague claims with no specifics.
 
-## 3. Structure and length (15)
+## 3. Structure and length (10)
 
 - **Strong:**
   - It follows the shape hook → gap → context → body → one quotable insight → specific close.
@@ -80,7 +80,7 @@ Ask whether this is a post only this author could write.
 - **Fair:** One element is missing (usually the insight line), or the length is outside the band without a reason.
 - **Weak:** It is a wall of text, it has no clear arc, or a text post is under 400 characters with no reason to be that short.
 
-## 4. Engagement design (15)
+## 4. Engagement design (10)
 
 - **Strong:**
   - The close asks for the reader's experience or for a disagreement, not for agreement.
@@ -113,6 +113,22 @@ Data note for the author: whether a closing question is present barely matters (
   - There are no confidentiality or reputational risks.
 - **Fair:** A claim needs a source or a softer word, or a line reads as generic AI phrasing.
 - **Weak:** There are several unverified claims, a heavy AI-boilerplate voice, or irrelevant tags.
+
+## 7. Paragraph contribution (20)
+
+Write the main idea as one sentence that says what the reader should understand or be able to do. Then score every nonempty block separated by a blank line, in order, including the hook, standalone title, list blocks and close. Judge each against its role: a relevant title can orient, a hook can establish why the idea matters, and a good close can help the reader apply it. A required attribution can support trust; do not recommend dropping it just because it is not an argument. In a list block, flag distracting items in that row.
+
+| Score | Contribution | Default action |
+| --- | --- | --- |
+| 4 | Advances the main idea in a concrete, useful way, or fully serves a necessary role | Keep |
+| 3 | Clearly supports it, but is less specific or more wordy than it needs to be | Keep; trim if useful |
+| 2 | Contains something useful, but the connection is implicit or buried | Rewrite to show the connection |
+| 1 | Related to the subject, but its removal would not weaken the takeaway | Remove unless a specific rewrite can recover unique value |
+| 0 | Off-topic, distracting, or entirely repeats what another paragraph already does | Remove |
+
+Ask: if this paragraph were cut, what would the reader lose about the main idea? Score what is on the page, not what a proposed rewrite might do. For example, in a post on using an Adapter to swap a shipping provider without changing business logic, contrasting the providers' API formats can earn 4. A standalone digression on zero-price sentinels may earn 1: technically related, but it does not clarify what an Adapter owns or what stays unchanged. In a post about normalizing provider failures, the same paragraph could score higher.
+
+Subtotal = round half up(20 × sum of paragraph scores ÷ (4 × paragraph count)). Include every scored paragraph, including zeros, and round only the subtotal. Example: scores 4, 4, 4, 1 average 3.25/4 and contribute 16/20. Removing the paragraph scored 1 leaves 20/20 if the remaining scores are unchanged. For a revised draft, rescore every paragraph and recompute the full total. Do not deduct for the same off-topic paragraph again in another area unless it creates a distinct problem there.
 
 ## Verdict bands
 
