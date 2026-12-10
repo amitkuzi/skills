@@ -1,6 +1,6 @@
 ---
 name: draft
-description: ניסוח. Write or revise posts, articles, documents and outreach from an idea or an existing draft. Use a writing PRD, editorial HLD, section outline, and iterative reviews until the score exceeds 90. Use when asked for Draft, ניסוח, or a structured writing process.
+description: ניסוח. Research, write or revise posts, articles, documents and outreach from an idea or an existing draft. Use a writing PRD, editorial HLD, section outline, and iterative reviews until the score exceeds 90. Use when asked for Draft, ניסוח, or a structured writing process.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -17,6 +17,15 @@ Read [the review rubric](references/review.md) before every new draft or revisio
 - Ask only questions whose answers materially change the goal, audience, content, or external accuracy. State reasonable reversible assumptions and continue. Flag material missing facts and write with verified details, clearly marked hypotheticals, or placeholders. Follow applicable source verification requirements.
 - For an existing draft, infer its PRD, HLD and outline before editing. Preserve the author's voice, facts, requested scope, intentional lines, and established terminology. Use the review to identify the smallest edits that improve it. Offer a broader rewrite only if the user's scope permits it. Show corrected excerpts or the complete revised draft as requested.
 - Treat examples, drafts and research as material to write from. Carry forward explicit wording and decisions the author already approved.
+
+## 0. Research before writing
+
+Run web research after intake and before the PRD, outline or draft. Search for the subject and separately for how the target readers or customers describe the problem, in their language and market. Open relevant pages; search snippets alone do not count. For revisions, research claims or terminology affected by the edit without widening the requested scope. If the user explicitly rules out browsing, respect that and flag material verification limits.
+
+- **Fact pass.** Start with primary sources such as official documentation, original papers, standards, or company material. Check scope, version, date, and what the source actually supports. For consequential, contested, or surprising claims, cross-check with an independent authoritative source where available. If evidence conflicts or remains weak, qualify or omit the claim. Never invent statistics, results, customer experience, or citations.
+- **Language pass.** Look at materials addressed to the actual audience, such as customer FAQs, industry usage, public discussions, or practitioner documentation. Note the established terms, acronyms and phrases for the buyer or reader, including which words to retain in English and which to explain or translate. Use specialists’ precise terms when they help; for buyers, prefer how they describe the problem, workflow, and business impact. Do not equate vendor sales copy with customer language or use jargon merely to sound technical.
+- Keep a compact working brief: key claims with direct source links, uncertainties, and recommended wording for this audience. Research until the core claims and terms are grounded; do not substitute a superficial search for evidence. Add useful citations to the draft where appropriate. Keep private names, documents, customer identifiers and unpublished details out of public queries.
+- If reliable sources or web access are missing, state what could not be verified and continue with supported material; do not describe unverified research as complete.
 
 ## 1. PRD · What the reader should get
 
