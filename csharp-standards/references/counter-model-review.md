@@ -16,7 +16,7 @@ through a blind review of its documents before any code, and through a competing
 
 The counter model should be a different model or a separately-prompted agent with no access to the
 implementor's reasoning — only to the documents and the resulting code. The blind reviewer's
-inputs are listed in the `fractal-docs` skill (`references/process.md` → "Blind review" → "Inputs").
+inputs are listed in the `fractal-docs` skill (its process file → "Blind review" → "Inputs").
 
 ## Loop, per node
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-22
+
+- Bundles a generated copy of `fractal-docs` in `references/fractal-docs/`, used when that skill is
+  not installed. The skill no longer refuses to write code because `fractal-docs` is missing.
+
 ## 1.1.0 — 2026-12-22
 
 - Adopts the language-agnostic [`fractal-docs`](../fractal-docs) skill: every C#/.NET project,

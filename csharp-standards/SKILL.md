@@ -2,7 +2,7 @@
 name: csharp-standards
 description: Team coding standards for .NET/C# work, applied on top of the language-agnostic fractal-docs skill (PRD, design, acceptance criteria, test plan and blind review for every project, module, feature and task) — the Manager/Engine/Accessor three-layer architecture, immutable records and DTOs, async and CancellationToken rules, structured logging, testing requirements, and the counter-model review workflow. Use this skill for ANY task that plans, writes, refactors, reviews, or tests C#/.NET code, starts a C#/.NET project, module, feature or task, adds a service or interface, touches data access, or produces a test plan — even when the user does not mention standards, architecture, documents, or conventions explicitly.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   released: "2026-12-22"
 ---
 
@@ -16,9 +16,10 @@ comment stating exactly why. The `fractal-docs` rules (D1–D7) have no comment 
 
 Every C#/.NET project, module, feature and task (not pure reviews or questions) follows the
 language-agnostic `fractal-docs` skill (rules D1–D7): PRD, design, acceptance criteria, test plan
-and blind review, with a passing blind review before any code. Load it alongside this skill.
-If `fractal-docs` is not available, read its `SKILL.md` and `references/process.md` from https://github.com/amitkuzi/skills/tree/main/fractal-docs; if that also fails, tell the user the skill is missing and do not write code. The rules below shape the design and the code, and the blind review
-checks the design against them.
+and blind review, with a passing blind review before any code. If the `fractal-docs` skill is
+installed, use it; otherwise use the copy bundled here: `references/fractal-docs/rules.md` and
+`references/fractal-docs/process.md`. The rules below shape the design and the code, and the
+blind review checks the design against them.
 
 ## Architecture (hard rules)
 
@@ -77,4 +78,5 @@ Read the relevant file when the task goes deeper than the rules above:
 | `references/testing.md` | writing a test plan, choosing unit vs integration, naming tests |
 | `references/async-and-performance.md` | async chains, cancellation, streaming, hot paths |
 | `references/logging-and-errors.md` | exception policy, log levels, structured event design |
+| `references/fractal-docs/rules.md`, `references/fractal-docs/process.md` | planning or changing code when the `fractal-docs` skill is not installed |
 | `references/counter-model-review.md` | every node: how the `fractal-docs` flow runs here, the competing-model code review and the checklist |

@@ -5,7 +5,7 @@ C#/.NET work, on top of the language-agnostic `fractal-docs` process: the
 Manager/Engine/Accessor three-layer architecture, immutable DTOs, async and `CancellationToken`
 rules, structured logging, and a test-plan-first workflow.
 
-**Version:** 1.1.0 — **Released:** 2026-12-22 (canonical source: `metadata` in `SKILL.md`). See [CHANGELOG.md](./CHANGELOG.md).
+**Version:** 1.2.0 — **Released:** 2026-12-22 (canonical source: `metadata` in `SKILL.md`). See [CHANGELOG.md](./CHANGELOG.md).
 
 Works with Claude (claude.ai, Claude Code, Claude API) and any other agent platform that supports
 the open Agent Skills standard.
@@ -19,7 +19,8 @@ even when the user doesn't mention "standards" or "architecture" explicitly:
 - **Fractal document set** — every C#/.NET project, module, feature and task follows the
   language-agnostic [`fractal-docs`](../fractal-docs) skill: PRD, design, acceptance criteria, test
   plan and blind review, with a passing blind review before any code. This skill's rules shape the
-  design, and the blind review checks the design against them. Install both skills.
+  design, and the blind review checks the design against them. A copy is bundled, so
+  this skill also works when installed alone.
 - **Architecture** — hard layer direction `API -> Manager -> Engine`, `Manager -> Accessor`;
   Engines never touch Accessors; Accessors return DTOs, never storage entities.
 - **Types** — `record`/`record struct` for DTOs and results; immutable data across layer
@@ -38,7 +39,7 @@ silently skipping it — except rule 19 and the `fractal-docs` rules, which cann
 
 ## Reference files
 
-Five files under `references/` are loaded on demand, not on every run:
+These files under `references/` are loaded on demand, not on every run:
 
 | File | Read it when |
 |---|---|
@@ -46,11 +47,13 @@ Five files under `references/` are loaded on demand, not on every run:
 | `testing.md` | writing a test plan, choosing unit vs integration, naming tests |
 | `async-and-performance.md` | async chains, cancellation, streaming, hot paths |
 | `logging-and-errors.md` | exception policy, log levels, structured event design |
+| `fractal-docs/rules.md`, `fractal-docs/process.md` | planning or changing code when the `fractal-docs` skill is not installed (generated copy) |
 | `counter-model-review.md` | every node: how the `fractal-docs` flow runs here, the competing-model code review and the checklist |
 
 ## Install
 
-Install the [`fractal-docs`](../fractal-docs) skill too — this skill relies on it.
+Works on its own: a copy of [`fractal-docs`](../fractal-docs) is bundled. Install `fractal-docs`
+as well to cover code in other languages; when present, it is used instead of the copy.
 
 ### Claude.ai (Pro / Max / Team / Enterprise)
 1. Download or clone this repo, zip the `csharp-standards/` folder (including `references/`).

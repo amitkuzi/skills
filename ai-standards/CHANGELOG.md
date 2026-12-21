@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-12-22
+
+- Bundles a generated copy of `fractal-docs` in `references/fractal-docs/`, used when that skill is
+  not installed. The skill no longer refuses to write code because `fractal-docs` is missing.
+
 ## 0.2.0 — 2026-12-22
 
 - Every AI workflow that is designed or changed now follows the language-agnostic

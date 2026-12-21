@@ -31,8 +31,9 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 
 ## Install
 
-Every skill folder works the same way. `csharp-standards` and `ai-standards` require
-`fractal-docs` — install it alongside them.
+Every skill folder works the same way. `csharp-standards` and `ai-standards` bundle a
+copy of `fractal-docs`, so each also works alone. Edit only `fractal-docs/`, then run
+`python scripts/sync_fractal_docs.py`; CI fails if a copy is out of date.
 
 **Claude.ai** — zip the skill's folder, then **Settings → Features → Skills → + → Create skill**
 and upload the ZIP.
@@ -62,7 +63,7 @@ source folder directly.
 ```
 skills/
   adhd-hebrew/         SKILL.md, README.md, LICENSE
-  ai-standards/          SKILL.md, CHANGELOG.md, LICENSE
+  ai-standards/          SKILL.md, CHANGELOG.md, LICENSE, references/fractal-docs/
   csharp-standards/     SKILL.md, README.md, CHANGELOG.md, LICENSE, references/*.md
   draft/                 SKILL.md, README.md, LICENSE, agents/, references/
   first-contact-review/  SKILL.md, README.md, CHANGELOG.md, LICENSE, agents/openai.yaml
