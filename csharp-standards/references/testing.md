@@ -39,7 +39,7 @@ Apply_CouponExpired_IgnoresCoupon
 ## Test plan per node
 
 Every node has a test plan (a `test-plan.md` file, or the Test plan section of a task's
-`task.md` — see `fractal-docs.md`). It is written before implementation, derived from the node's
+`task.md` — see the `fractal-docs` skill). It is written before implementation, derived from the node's
 acceptance criteria, and lists:
 
 1. The AC ID each row proves — every AC has at least one row

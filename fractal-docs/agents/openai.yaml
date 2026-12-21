@@ -1,0 +1,6 @@
+interface:
+  display_name: "Fractal Docs"
+  short_description: "Five docs and blind review before any code change"
+  default_prompt: "Use $fractal-docs to write the five documents for this change and pass the blind review before writing code."
+policy:
+  allow_implicit_invocation: true

@@ -11,11 +11,13 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 | Skill | What it does | License |
 |---|---|---|
 | [`adhd-hebrew`](./adhd-hebrew) | Ultra-concise, BLUF-first, scannable Hebrew response formatting for an ADHD reader — plus wrong-keyboard-layout (Hebrew/English) decoding. | MIT © Amit Kuzi |
+| [`ai-standards`](./ai-standards) | Testable multi-step AI workflows with Manager/Engine/Adapter boundaries, boundary validation and layered verification, on top of [`fractal-docs`](./fractal-docs). Codex and Claude. | MIT © Amit Kuzi |
 | [`bug`](./bug) | Diagnose and fix bugs with a verified Red/Green regression test, for Codex and Claude Code. | MIT © Amit Kuzi |
-| [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards — fractal document set (PRD, design, acceptance, test plan, blind review) for every project, module, feature and task, Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
+| [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards on top of [`fractal-docs`](./fractal-docs) — Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
 | [`export`](./export) | Packages agent instructions and explicitly selected data separately; verifies manifests and restores to an inert review workspace. | MIT c Amit Kuzi |
 | [`draft`](./draft) | Draft · ניסוח. Plans, writes and revises posts, articles and documents with a PRD, HLD, outline and a scored review above 90. | MIT © Amit Kuzi |
 | [`first-contact-review`](./first-contact-review) | Reviews a draft Hebrew first-contact B2B email or contact-form message before sending: 0-100 score, quoted findings, corrected draft, Israeli anti-spam checks. Claude and Codex. | MIT © Amit Kuzi |
+| [`fractal-docs`](./fractal-docs) | Language-agnostic development process: every project, module, feature and task gets PRD, design, acceptance criteria, test plan and blind review before code; a failing review is reworked at least 3 times before it is escalated. Codex and Claude. | MIT © Amit Kuzi |
 | [`grill-me`](./grill-me) | Relentless, structured interview that stress-tests a plan or decision before you act on it. **Sourced from [mattpocock/skills](https://github.com/mattpocock/skills)**, used unmodified. | MIT © Matt Pocock |
 | [`linkedin-post-review`](./linkedin-post-review) | Reviews a LinkedIn post draft before publishing — scored critique, blockers, top 3 fixes as quote → replacement, three alternative hooks; data-backed rubric, stdlib checker script, Hebrew/RTL aware. Codex and Claude. | MIT © Amit Kuzi |
 | [`loaded-monitor`](./loaded-monitor) | Claude Code mod: panel listing loaded plugins, skills, tools and MCP servers with status and a per-item menu (in progress). | MIT © Amit Kuzi |
@@ -29,7 +31,8 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 
 ## Install
 
-Every skill folder works the same way:
+Every skill folder works the same way. `csharp-standards` and `ai-standards` require
+`fractal-docs` — install it alongside them.
 
 **Claude.ai** — zip the skill's folder, then **Settings → Features → Skills → + → Create skill**
 and upload the ZIP.
@@ -59,9 +62,11 @@ source folder directly.
 ```
 skills/
   adhd-hebrew/         SKILL.md, README.md, LICENSE
+  ai-standards/          SKILL.md, CHANGELOG.md, LICENSE
   csharp-standards/     SKILL.md, README.md, CHANGELOG.md, LICENSE, references/*.md
   draft/                 SKILL.md, README.md, LICENSE, agents/, references/
   first-contact-review/  SKILL.md, README.md, CHANGELOG.md, LICENSE, agents/openai.yaml
+  fractal-docs/          SKILL.md, README.md, CHANGELOG.md, LICENSE, agents/openai.yaml, references/process.md
   grill-me/              SKILL.md, README.md, LICENSE
   linkedin-post-review/  SKILL.md, README.md, LICENSE, agents/, references/*.md, scripts/
   refactor/              SKILL.md, README.md, LICENSE, references/*.md

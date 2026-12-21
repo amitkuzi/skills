@@ -1,6 +1,6 @@
 # Counter-Model Workflow
 
-The implementing agent does not grade its own work. Every node (see `fractal-docs.md`) runs
+The implementing agent does not grade its own work. Every node (see the `fractal-docs` skill) runs
 through a blind review of its documents before any code, and through a competing agent (the
 "counter model") for test authoring and code review.
 
@@ -16,14 +16,14 @@ through a blind review of its documents before any code, and through a competing
 
 The counter model should be a different model or a separately-prompted agent with no access to the
 implementor's reasoning — only to the documents and the resulting code. The blind reviewer's
-inputs are listed in `fractal-docs.md` → "Blind review" → "Inputs".
+inputs are listed in the `fractal-docs` skill (`references/process.md` → "Blind review" → "Inputs").
 
 ## Loop, per node
 
 1. **Documents** — the Architect writes PRD → design → acceptance. The counter model writes the
    test plan from the acceptance criteria *before* implementation — never from the
    implementation. (Task nodes: these are sections of one `task.md`.)
-2. **Blind review** — Review 0, then the rework loop in `fractal-docs.md` until PASS. A BLOCKER
+2. **Blind review** — Review 0, then the rework loop of the `fractal-docs` skill until PASS. A BLOCKER
    is escalated to the user only after it has been reworked at least 3 times. No child node and
    no code until PASS.
 3. **Decompose** — if the design splits the node, the Architect creates the child nodes and each

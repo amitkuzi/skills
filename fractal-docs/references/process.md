@@ -1,12 +1,14 @@
-# Fractal Document Set
+# Fractal Document Set — process, templates and review loop
 
 Every unit of work — project, module, feature, task — is a *node*. Every node carries the same
 five documents. A task is a small project; a project is a large task. Only the depth changes.
 
 ## When a node is created, where, and at which level
 
-- A node is created for every request that plans or changes production C#/.NET code. A pure code
-  review or a question creates no node.
+- A node is created for every request that plans or changes production code, in any language —
+  any code committed to a repository or delivered to run (scripts, tests, infrastructure-as-code,
+  SQL and config-as-code included). A pure code review, a question, a snippet shown in chat or a
+  throwaway scratch experiment creates no node.
 - Level — the smallest that fits: one PR with one goal is a **task**; several PRs in
   one area are a **feature**; several features behind their own interfaces are a **module**;
   work that spans modules is a **project**.
@@ -38,7 +40,7 @@ rework loop the user is reached only through an escalation.
 2. Run the blind review until PASS (see "Rework loop").
 3. Only after PASS: if the design splits the node, the Architect creates the child nodes from the
    design and each child runs this same sequence. Anything a child depends on (shared
-   contracts, DI registrations it needs) is itself a child node; composing the finished
+   contracts, wiring or configuration it needs) is itself a child node; composing the finished
    children is parent scope.
 4. A node with no children is implemented directly. A parent, once all its children are done,
    implements its own remaining scope — the REQs it fulfils itself and its own test-plan rows
@@ -67,9 +69,9 @@ are kebab-case slugs.
 | Level | PRD | Design | Acceptance | Test plan |
 |---|---|---|---|---|
 | Project | goals, users, scope, non-goals, constraints, success metrics | HLD: components, boundaries, data flow, external dependencies, split into modules | release gates, verifiable before release | strategy (levels, environments, gates) + its own e2e/manual rows |
-| Module | responsibilities, contracts with other modules | layer placement (Manager/Engine/Accessor), interfaces, DTOs, split into features | contract-level behaviour | strategy + integration rows |
-| Feature | behaviour / user story | call sequence, DTOs, error and cancellation paths, split into tasks | Given/When/Then per behaviour | unit + integration rows |
-| Task | 3–5 lines | classes/methods touched | 1–5 ACs | per AC: happy path, validation and edge rows (see `testing.md`) |
+| Module | responsibilities, contracts with other modules | layer placement per the language standards skill (e.g. Manager/Engine/Accessor) or the project's existing structure, interfaces, data contracts, split into features | contract-level behaviour | strategy + integration rows |
+| Feature | behaviour / user story | call sequence, data contracts, error and cancellation paths, split into tasks | Given/When/Then per behaviour | unit + integration rows |
+| Task | 3–5 lines | files, classes or functions touched | 1–5 ACs | per AC: happy path, validation and edge rows |
 
 Every AC must be verifiable before the node is declared done. Outcomes that can only be measured
 after release (adoption, revenue, usage) are PRD *success metrics*, not ACs.
@@ -82,8 +84,10 @@ Format: `<NODE>-<TYPE>-<n>`, NODE = short uppercase slug, e.g. `ORD-SUBMIT-AC-3`
 - Every AC has ≥1 TP row; every TP row cites ≥1 AC.
 - A child PRD lists the parent REQ IDs it fulfils. Every parent REQ is fulfilled by a child or
   by the parent itself.
-- Tests carry their TP ID: xUnit `[Trait("TP", "ORD-SUBMIT-TP-4")]`, NUnit
-  `[Property("TP", "ORD-SUBMIT-TP-4")]`, MSTest `[TestProperty("TP", "ORD-SUBMIT-TP-4")]`.
+- Tests carry their TP ID in a tag the test framework supports, or in the test name — e.g. xUnit
+  `[Trait("TP", "ORD-SUBMIT-TP-4")]`, NUnit `[Property("TP", …)]`, MSTest `[TestProperty("TP", …)]`,
+  pytest `@pytest.mark.tp("ORD-SUBMIT-TP-4")` (register the `tp` marker), Jest/Vitest a
+  `[ORD-SUBMIT-TP-4]` name prefix.
 - Test-plan Kind: `unit` / `integration` / `e2e` / `manual`. A `manual` row names the evidence it
   records (screenshot, log, signed checklist).
 
@@ -108,8 +112,8 @@ Format: `<NODE>-<TYPE>-<n>`, NODE = short uppercase slug, e.g. `ORD-SUBMIT-AC-3`
     ## Overview
     ## Decisions
     | ID | Decision | Satisfies (REQ) | Alternatives rejected — why |
-    ## Layer placement (Manager / Engine / Accessor)
-    ## Data contracts (records / DTOs)
+    ## Layer placement (per the language standards skill, e.g. Manager / Engine / Accessor, or the project's existing structure)
+    ## Data contracts
     ## Error and cancellation paths
     ## Child nodes (if any) — name and the REQ IDs each fulfils
     ## Risks
@@ -151,7 +155,7 @@ Format: `<NODE>-<TYPE>-<n>`, NODE = short uppercase slug, e.g. `ORD-SUBMIT-AC-3`
 
     ## 2. Design
     | ID | Decision | Satisfies (REQ) |
-    Classes / methods touched:
+    Files / classes / functions touched:
 
     ## 3. Acceptance
     | ID | Criterion (Given / When / Then — measurable) | Covers (REQ) |
@@ -182,8 +186,9 @@ user, and states in any escalation that NEW vs REPEAT was self-judged.
 ### Inputs
 
 - **Pass A — cold review:** documents 1–4 of the node (for a task: sections 1–4 of `task.md`);
-  the parent's PRD and acceptance criteria (top node: the user's request or brief); `SKILL.md`
-  and the reference files relevant to the design. The findings table is not shown in this pass.
+  the parent's PRD and acceptance criteria (top node: the user's request or brief); this skill
+  and the standards skills that apply to the design (e.g. `csharp-standards`, `ai-standards`).
+  The findings table is not shown in this pass.
 - **Pass B — follow-up (from Review 1 on):** the findings table and the diff of documents 1–4
   since the previous review. The only author input it contains is one-line table entries
   (`R<k>: <doc + ID changed>`, `REJECTED: <reason>`).
@@ -192,7 +197,8 @@ user, and states in any escalation that NEW vs REPEAT was self-judged.
 ### What to challenge, at minimum
 
 - **Requirements** — missing, ambiguous, contradictory, untestable, scope creep vs the parent.
-- **Design** — a REQ with no DES; a violation of a `SKILL.md` rule; a simpler alternative.
+- **Design** — a REQ with no DES; a violation of an applicable standards rule; a simpler
+  alternative.
 - **Acceptance** — not measurable; a REQ with no AC; an AC that tests the design instead of the
   requirement; an AC that cannot be verified before the node is done.
 - **Test plan** — an AC with no row; missing validation / edge / null / cancellation cases; a
@@ -201,8 +207,8 @@ user, and states in any escalation that NEW vs REPEAT was self-judged.
 ### Severity
 
 - **BLOCKER** — any of: a REQ with no DES or no AC; an AC with no test-plan row; an AC that
-  cannot be measured or verified before done; contradictory REQs; a design that violates a
-  `SKILL.md` hard rule; scope beyond the parent's REQs.
+  cannot be measured or verified before done; contradictory REQs; a design that violates a hard
+  rule of an applicable standards skill; scope beyond the parent's REQs.
 - **SHOULD** — a real gap that does not break correctness: a missing edge-case row, ambiguous
   wording, a simpler design worth considering.
 - **NIT** — wording, format, naming.
