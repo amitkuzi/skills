@@ -17,6 +17,9 @@
 Never mock `DbContext`, an HTTP client, a driver, or any third-party type. If the test needs
 one, it is an integration test.
 
+Each test carries the TP ID of its test-plan row (xUnit `[Trait("TP", ...)]`, NUnit
+`[Property("TP", ...)]`, MSTest `[TestProperty("TP", ...)]`).
+
 ## Naming
 
 `MethodName_Scenario_ExpectedOutcome`
@@ -33,15 +36,19 @@ Apply_CouponExpired_IgnoresCoupon
 - No `Thread.Sleep`; no shared mutable static state between tests.
 - Test data built through a builder or `record` `with`-expression, not copy-pasted literals.
 
-## Test plan per sub-task
+## Test plan per node
 
-Before implementing a sub-task, write a test plan file listing:
+Every node has a test plan (a `test-plan.md` file, or the Test plan section of a task's
+`task.md` — see `fractal-docs.md`). It is written before implementation, derived from the node's
+acceptance criteria, and lists:
 
-1. Method / behavior under test
-2. Happy path
-3. Validation failures (one row per branch)
-4. Edge cases (empty, null, boundary, cancellation)
-5. Which cases are unit and which are integration
+1. The AC ID each row proves — every AC has at least one row
+2. Method / behavior under test
+3. Happy path
+4. Validation failures (one row per branch)
+5. Edge cases (empty, null, boundary, cancellation)
+6. The kind of each case: unit, integration, `e2e` or `manual` (manual rows name the evidence
+   they record; `e2e` and `manual` are mainly for project and module acceptance)
 
 The test plan is implemented by the counter model — see `counter-model-review.md`.
 

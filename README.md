@@ -12,7 +12,7 @@ Each skill is a self-contained folder with a `SKILL.md`, its own `README.md`, an
 |---|---|---|
 | [`adhd-hebrew`](./adhd-hebrew) | Ultra-concise, BLUF-first, scannable Hebrew response formatting for an ADHD reader — plus wrong-keyboard-layout (Hebrew/English) decoding. | MIT © Amit Kuzi |
 | [`bug`](./bug) | Diagnose and fix bugs with a verified Red/Green regression test, for Codex and Claude Code. | MIT © Amit Kuzi |
-| [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards — Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
+| [`csharp-standards`](./csharp-standards) | Team C#/.NET coding standards — fractal document set (PRD, design, acceptance, test plan, blind review) for every project, module, feature and task, Manager/Engine/Accessor layering, immutable DTOs, async/`CancellationToken` rules, structured logging, test-plan-first workflow. | MIT © Amit Kuzi |
 | [`export`](./export) | Packages agent instructions and explicitly selected data separately; verifies manifests and restores to an inert review workspace. | MIT c Amit Kuzi |
 | [`draft`](./draft) | Draft · ניסוח. Plans, writes and revises posts, articles and documents with a PRD, HLD, outline and a scored review above 90. | MIT © Amit Kuzi |
 | [`first-contact-review`](./first-contact-review) | Reviews a draft Hebrew first-contact B2B email or contact-form message before sending: 0-100 score, quoted findings, corrected draft, Israeli anti-spam checks. Claude and Codex. | MIT © Amit Kuzi |
@@ -59,7 +59,7 @@ source folder directly.
 ```
 skills/
   adhd-hebrew/         SKILL.md, README.md, LICENSE
-  csharp-standards/     SKILL.md, README.md, LICENSE, references/*.md
+  csharp-standards/     SKILL.md, README.md, CHANGELOG.md, LICENSE, references/*.md
   draft/                 SKILL.md, README.md, LICENSE, agents/, references/
   first-contact-review/  SKILL.md, README.md, CHANGELOG.md, LICENSE, agents/openai.yaml
   grill-me/              SKILL.md, README.md, LICENSE
